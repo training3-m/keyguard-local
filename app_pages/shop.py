@@ -9,6 +9,7 @@ import logging
 
 import streamlit as st
 
+from components.hero_banner import hero_banner
 from components.product_card import product_card
 from components.product_detail import product_detail
 from components.security_hud import security_hud
@@ -32,6 +33,7 @@ def _plain(text: str) -> str:
 
 
 def _show_catalog() -> None:
+    hero_banner()
     security_hud()
 
     # live=True: results update as the shopper types, no Enter needed (02-ui-ux.md §4.2).
