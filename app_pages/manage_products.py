@@ -10,6 +10,7 @@ import logging
 
 import streamlit as st
 
+from components.product_form import product_form
 from components.states import error_state
 from models.product import LOW_STOCK_THRESHOLD, Product
 from services.admin_products import ProductError, list_all_products, set_active
@@ -136,4 +137,6 @@ def _show_products() -> None:
 
 
 _show_messages()
+if user.role == "owner":  # staff never see Add (02-ui-ux.md §4.10); the database agrees (0005)
+    product_form()
 _show_products()

@@ -48,8 +48,31 @@ def list_all_products(term: str = "", include_inactive: bool = True) -> list[Pro
 
 
 def create_product(data: dict[str, Any]) -> Product:
-    """Adds a product (owner only). `data` has the product fields; SKU must be unique (US-MGT-03, U3-03)."""
-    raise NotImplementedError("US-MGT-03: create_product (U3-03)")
+    """Adds a product (owner only). `data` has the product fields; SKU must be unique (US-MGT-03, U3-03).
+
+    Check `data` with validation.products.product_errors first. The database checks it again,
+    so its refusals are turned into friendly ProductError messages here.
+    """
+    sku = str(data.get("sku", "")).strip().upper()
+    row = {**data, "sku": sku}
+    try:
+        result = supabase_client.get_client().table("products").insert(row).execute()
+    except APIError as error:
+        if error.code == "23505":  # unique_violation: that SKU is taken
+            raise ProductError(f"A product with SKU {sku} already exists. Pick another SKU.") from None
+        if error.code == "42501":  # the security rules (0005): only the owner may add products
+            raise ProductError("Only the owner can add products.") from None
+        if error.code == "23514":  # a CHECK rule in 0002 said no
+            raise ProductError("The database refused one of the values. Check the fields and try again.") from None
+        logger.exception("create_product failed for %s", sku)
+        raise ProductError(GENERIC_PRODUCT_ERROR) from None
+
+    saved = [r for r in (result.data or []) if isinstance(r, dict) and r.get("sku") == sku]
+    if not saved:
+        raise ProductError(GENERIC_PRODUCT_ERROR)
+
+    shop_products._active_product_rows.clear()  # show the new drive in the shop straight away
+    return Product.from_row(saved[0])
 
 
 def update_products(changes: list[dict[str, Any]]) -> int:
