@@ -67,3 +67,95 @@ input:focus-visible,
   .st-key-app_header::after { animation: none; background-position: 0% 50%; }
   [class*="st-key-product_card_"] { transition: none; }
 }
+
+/* ------------------------------------------------------------------ UI polish
+   CSS only: no Python changed, so no feature can break. Same rules as above:
+   only ".st-key-<key>" hooks and plain HTML tags, nothing flashes, and every
+   motion below is switched off in the reduced-motion block at the end. */
+
+/* Hero headline: the RGB gradient is allowed on the page title (02-ui-ux §2.1).
+   Only h1, so long text never sits on a gradient. */
+h1 {
+  background: var(--kg-rgb);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: kg-rgb-drift 12s linear infinite;
+  letter-spacing: 0.04em;
+}
+
+/* Cards float in once when the page opens (0.4 s, no repeat). */
+@keyframes kg-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+[class*="st-key-product_card_"],
+[class*="st-key-cart_line_"],
+.st-key-cart_summary,
+.st-key-security_hud {
+  animation: kg-rise 400ms ease-out both;
+}
+
+/* Product cards lift a little on hover; the picture zooms gently inside its frame. */
+[class*="st-key-product_card_"] {
+  transition: box-shadow 200ms ease-out, border-color 200ms ease-out, transform 200ms ease-out;
+}
+[class*="st-key-product_card_"]:hover,
+[class*="st-key-product_card_"]:focus-within {
+  transform: translateY(-4px);
+}
+[class*="st-key-product_card_"] img {
+  transition: transform 300ms ease-out;
+}
+[class*="st-key-product_card_"]:hover img {
+  transform: scale(1.04);
+}
+
+/* Cart lines and the totals box get the same quiet glow as order cards. */
+[class*="st-key-cart_line_"] {
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.15);
+}
+.st-key-cart_summary {
+  box-shadow: 0 0 16px rgba(57, 255, 136, 0.25);
+  border-color: var(--kg-green);
+}
+
+/* Security HUD "breathes": one slow glow every 4 seconds (far below the 3-per-second flash limit). */
+@keyframes kg-breathe {
+  0%, 100% { box-shadow: 0 0 12px rgba(176, 76, 255, 0.25); }
+  50% { box-shadow: 0 0 28px rgba(176, 76, 255, 0.55); }
+}
+.st-key-security_hud {
+  animation: kg-rise 400ms ease-out both, kg-breathe 4s ease-in-out 400ms infinite;
+}
+
+/* Add-to-cart buttons glow and brighten on hover. */
+[class*="st-key-add_"] button {
+  box-shadow: var(--kg-glow-rest);
+  transition: box-shadow 200ms ease-out, transform 150ms ease-out;
+}
+[class*="st-key-add_"] button:hover:not(:disabled) {
+  box-shadow: var(--kg-glow-hover);
+  transform: translateY(-1px);
+}
+
+/* Small touches: cyan text selection and a slim dark scrollbar. */
+::selection { background: rgba(0, 229, 255, 0.35); color: #E8ECF4; }
+* { scrollbar-width: thin; scrollbar-color: #232838 transparent; }
+
+/* Motion safety for the polish above (NFR-UX-02). */
+@media (prefers-reduced-motion: reduce) {
+  h1 { animation: none; background-position: 0% 50%; }
+  [class*="st-key-product_card_"],
+  [class*="st-key-cart_line_"],
+  .st-key-cart_summary,
+  .st-key-security_hud { animation: none; }
+  [class*="st-key-product_card_"],
+  [class*="st-key-product_card_"] img,
+  [class*="st-key-add_"] button { transition: none; }
+  [class*="st-key-product_card_"]:hover,
+  [class*="st-key-product_card_"]:focus-within,
+  [class*="st-key-product_card_"]:hover img,
+  [class*="st-key-add_"] button:hover:not(:disabled) { transform: none; }
+}
