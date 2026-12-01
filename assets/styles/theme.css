@@ -159,3 +159,65 @@ h1 {
   [class*="st-key-product_card_"]:hover img,
   [class*="st-key-add_"] button:hover:not(:disabled) { transform: none; }
 }
+
+/* ------------------------------------------------------------------ Shop hero banner
+   components/hero_banner.py. The plain rules are the FINISHED look (unlocked, PIN typed);
+   the keyframes only show how it got there, so reduced motion simply skips them. */
+.kg-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid #232838;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #10131B 0%, #0B0E15 60%, #120B1C 100%);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.18);
+  position: relative;
+  overflow: hidden;
+}
+.kg-hero::before {  /* RGB edge along the top only, never behind text */
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--kg-rgb);
+  background-size: 300% 100%;
+  animation: kg-rgb-drift 12s linear infinite;
+}
+.kg-hero-text { flex: 1 1 18rem; min-width: 0; }
+.kg-hero-eyebrow { margin: 0 0 0.4rem; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kg-cyan); }
+.kg-hero-title { margin: 0; font-family: "Orbitron", sans-serif; font-weight: 700; font-size: clamp(1.4rem, 3vw, 2.1rem); line-height: 1.2; color: #E8ECF4; }
+.kg-hero-sub { margin: 0.6rem 0 0; color: #A9B1C2; max-width: 36rem; line-height: 1.55; }
+
+.kg-hero-pad {
+  flex: 0 0 auto;
+  width: 11.5rem;
+  padding: 0.9rem;
+  border-radius: 14px;
+  background: #07080C;
+  border: 1px solid #2E3447;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.6), 0 0 14px rgba(57, 255, 136, 0.25);
+}
+.kg-hero-status { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; letter-spacing: 0.12em; font-weight: 700; }
+.kg-hero-led { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--kg-green); box-shadow: 0 0 10px var(--kg-green); animation: kg-hero-led 300ms ease-out 3s both; }
+.kg-hero-word { display: grid; }
+.kg-hero-word > span { grid-area: 1 / 1; }
+.kg-hero-locked { color: #FF3B5C; opacity: 0; animation: kg-hero-out 300ms ease-out 3s both; }
+.kg-hero-unlocked { color: var(--kg-green); opacity: 1; animation: kg-hero-in 300ms ease-out 3s both; }
+.kg-hero-dots { display: flex; gap: 0.5rem; justify-content: center; margin: 0.7rem 0; }
+.kg-hero-dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; border: 1px solid var(--kg-cyan); background: var(--kg-cyan); animation: kg-hero-dot 150ms ease-out var(--d) both; }
+.kg-hero-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+.kg-hero-key { display: grid; place-items: center; height: 2rem; border-radius: 8px; background: #171B26; border: 1px solid #2E3447; color: #E8ECF4; font-family: "JetBrains Mono", monospace; font-size: 0.9rem; }
+.kg-hero-press { animation: kg-hero-press 350ms ease-out var(--d); }
+
+@keyframes kg-hero-led { from { background: #FF3B5C; box-shadow: 0 0 10px #FF3B5C; } to { background: #39FF88; box-shadow: 0 0 10px #39FF88; } }
+@keyframes kg-hero-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes kg-hero-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kg-hero-dot { from { background: transparent; } to { background: #00E5FF; } }
+@keyframes kg-hero-press { 0%, 100% { background: #171B26; } 40% { background: #00E5FF; color: #07080C; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kg-hero::before, .kg-hero-led, .kg-hero-locked, .kg-hero-unlocked, .kg-hero-dot, .kg-hero-press { animation: none; }
+}
