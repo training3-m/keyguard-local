@@ -46,3 +46,11 @@ def test_banner_hidden_on_a_product_page(fake_settings, fake_client, as_user):
     at = _shop({"sku": "KG-PRO-64"})
     assert not at.exception
     assert not _has_banner(at)
+
+
+def test_theme_css_has_no_less_than_sign():
+    # Streamlit cleans st.html with DOMPurify, which throws away a <style> block whose text
+    # contains "<" + a letter (like "<key>"). That silently switched off every effect once.
+    from components.app_header import _THEME_CSS
+
+    assert "<" not in _THEME_CSS.read_text(encoding="utf-8")

@@ -1,7 +1,8 @@
 /*
   KeyGuard Local: gaming / RGB effects (docs/requirements/02-ui-ux.md §2, UX-01, UX-02, UX-11, UX-14).
   Base colors and fonts live in .streamlit/config.toml; this file only adds glow, gradient and focus.
-  Hooks use Streamlit's stable ".st-key-<key>" classes (set with key=...), never private class names.
+  Hooks use Streamlit's stable ".st-key-KEYNAME" classes (set with key=...), never private class names.
+  Never write a "less-than" sign in this file: Streamlit drops the whole stylesheet if it sees one.
   Safety: nothing flashes; the gradient takes 12 s per cycle; all motion stops with reduced motion.
 */
 
@@ -70,7 +71,7 @@ input:focus-visible,
 
 /* ------------------------------------------------------------------ UI polish
    CSS only: no Python changed, so no feature can break. Same rules as above:
-   only ".st-key-<key>" hooks and plain HTML tags, nothing flashes, and every
+   only ".st-key-KEYNAME" hooks and plain HTML tags, nothing flashes, and every
    motion below is switched off in the reduced-motion block at the end. */
 
 /* Hero headline: the RGB gradient is allowed on the page title (02-ui-ux §2.1).
